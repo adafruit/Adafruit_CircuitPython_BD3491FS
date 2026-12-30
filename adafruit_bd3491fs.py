@@ -151,7 +151,7 @@ class BD3491FS:
     def reset(self) -> None:
         """Reset the sensor, muting the input, reducting input gain to 0dB, and the output channnel
         attenuation to maximum"""
-        self._reset = 0x81
+        self._system_reset = 0x81
 
     @property
     def active_input(self) -> int:
@@ -189,7 +189,8 @@ class BD3491FS:
         allowed_gains = [0, 1, 2, 3, 4, 6, 8, 10]
         if not value in allowed_gains:
             raise ValueError("input gain must be one of 0, 2, 4, 6, 8, 12, 16, 20 dB")
-        self._input_gain = value
+        # the gain code goes in bits 4:1 of the register, bit 0 must be 0
+        self._input_gain = value << 1
         self._current_input_gain = value
 
     @property
